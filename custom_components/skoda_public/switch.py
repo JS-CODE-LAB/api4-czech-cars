@@ -10,6 +10,7 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .command_parameters import auxiliary_start_body
 from .const import CONF_AUX_DURATION, CONF_SPIN, DEFAULT_AUX_DURATION
 from .coordinator import SkodaConfigEntry, SkodaCoordinator
 from .entity import SkodaControlEntity
@@ -22,11 +23,11 @@ def _aux_body(coordinator: SkodaCoordinator) -> dict[str, Any]:
         raise HomeAssistantError(
             "Auxiliary heating needs your S-PIN: set it in the integration options."
         )
-    return {
-        "spin": spin,
-        "durationInSeconds": int(opts.get(CONF_AUX_DURATION, DEFAULT_AUX_DURATION)),
-        "startMode": "HEATING",
-    }
+    return auxiliary_start_body(
+        coordinator.data.vehicle if coordinator.data else {},
+        spin,
+        int(opts.get(CONF_AUX_DURATION, DEFAULT_AUX_DURATION)),
+    )
 
 
 def _not_off(value: Any) -> bool | None:
