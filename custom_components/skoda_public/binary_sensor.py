@@ -10,7 +10,7 @@ from homeassistant.components.binary_sensor import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .groups import functional_group, binary_device_class
+from .groups import binary_device_class, functional_group, normalize_binary_state
 from .localization import localized_path
 from .coordinator import SkodaConfigEntry, SkodaCoordinator
 from .entity import KIND_BINARY, SkodaEntity, classify, humanize, to_bool
@@ -69,7 +69,7 @@ class SkodaFieldBinarySensor(SkodaEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         value: Any = self.coordinator.data.flat.get(self.field_path)
-        return to_bool(value)
+        return normalize_binary_state(self.field_path, to_bool(value))
 
 
 class SkodaBatteryChargingSensor(SkodaEntity, BinarySensorEntity):
