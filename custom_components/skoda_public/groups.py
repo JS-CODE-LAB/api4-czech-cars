@@ -64,17 +64,37 @@ def functional_group(path: str) -> str:
 
 
 def binary_device_class(path: str) -> str | None:
-    """Assign device classes only where the boolean's meaning is clear."""
+    """Assign device classes only when the field's boolean meaning is clear."""
     p = path.lower()
     leaf = p.rsplit(".", 1)[-1]
-    if any(k in leaf for k in ("locked", "lockstate")):
+    # Do not interpret settings (e.g. window heating or automatic locking)
+    # as physical opening/locking sensors.
+    if any(segment in ("settings", "configuration", "preferences") for segment in p.split(".")):
+        return None
+    if leaf.endswith(("locked", "unlocked")):
         return "lock"
-    if any(k in p for k in ("door", "bonnet", "hood", "tailgate", "trunk")):
-        return "door"
-    if "window" in p:
-        return "window"
-    if "plug" in p and "connected" in leaf:
+    if leaf.endswith(("open", "closed")):
+        if any(k in p for k in ("window", "sunroof")):
+            return "window"
+        if any(k in p for k in ("door", "bonnet", "hood", "tailgate", "trunk")):
+            return "door"
+    if "plug" in p and leaf.endswith("connected"):
         return "plug"
-    if "light" in p:
+    if "light" in p and ("status" in p.split(".") or "lights" in p.split(".")):
         return "light"
     return None
+
+
+def normalize_binary_state(path: str, state: bool | None) -> bool | None:
+    """Translate API boolean polarity into Home Assistant device-class semantics."""
+    if state is None:
+        return None
+    leaf = path.lower().rsplit(".", 1)[-1]
+    device_class = binary_device_class(path)
+    if device_class == "lock" and leaf.endswith("locked") and not leaf.endswith("unlocked"):
+        return not state
+    if device_class in ("door", "window") and leaf.endswith("closed"):
+        return not state
+    if device_class == "plug" and leaf.endswith("disconnected"):
+        return not state
+    return state
