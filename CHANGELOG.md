@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3
+- Fix auxiliary heating on vehicles that do not support `startMode`: optional request fields now follow the `startAuxiliaryHeating` operation's `vehicleDependentParameters`. Missing capability data leaves optional fields out; a supported, valid reported target temperature is retained.
+- Correct lock binary sensor polarity: locked = off, unlocked = on. Preserve unknown states and all existing entity unique IDs.
+- Audit related binary sensor device classes: distinguish locked/unlocked, open/closed and connected/disconnected, and avoid treating settings as physical states.
+- **Upgrade note:** review automations using the raw on/off state of lock or closed-state sensors; corrected polarity may reverse their previous conditions.
+- Add regression tests for capability-dependent heating requests and binary sensor semantics.
+
 ## 0.3.2
 - Retain only the unmodified original vehicle image entity; remove temporary image diagnostics and obsolete light-background image entity from the registry.
 - Fix truncated vehicle renders by consuming the full HTTP response stream in bounded chunks and verifying Content-Length before decoding.
